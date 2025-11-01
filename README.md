@@ -159,8 +159,8 @@ Configuration is stored in:
 
 ```bash
 # Clone the repository
-git clone https://github.com/Gitizihq/gitizi-cli.git
-cd gitizi-cli
+git clone https://github.com/Gitizihq/izi.git
+cd izi
 
 # Install dependencies
 npm install
@@ -182,7 +182,7 @@ MIT
 ## Support
 
 - Website: https://gitizi.com
-- Issues: https://github.com/Gitizihq/gitizi-cli/issues
+- Issues: https://github.com/Gitizihq/izi/issues
 - Email: support@gitizi.com
 
 ---
