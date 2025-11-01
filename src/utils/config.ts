@@ -2,7 +2,7 @@ import Conf from 'conf';
 import { URLS } from './constants';
 
 const config = new Conf({
-  projectName: 'gitizi-cli',
+  projectName: 'izi',
 });
 
 export const setToken = (token: string): void => {

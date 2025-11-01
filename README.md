@@ -14,13 +14,13 @@ The official command-line interface for [gitizi.com](https://gitizi.com) - manag
 ## Installation
 
 ```bash
-npm install -g gitizi-cli
+npm install -g izi
 ```
 
 Or use directly with npx:
 
 ```bash
-npx gitizi-cli <command>
+npx izi <command>
 ```
 
 ## Quick Start
@@ -152,14 +152,14 @@ Your actual prompt content goes here...
 ## Configuration
 
 Configuration is stored in:
-- **Linux/Mac:** `~/.config/gitizi-cli/config.json`
-- **Windows:** `%APPDATA%\gitizi-cli\config.json`
+- **Linux/Mac:** `~/.config/izi/config.json`
+- **Windows:** `%APPDATA%\izi\config.json`
 
 ## Development
 
 ```bash
 # Clone the repository
-git clone https://github.com/gitizi/gitizi-cli.git
+git clone https://github.com/Gitizihq/gitizi-cli.git
 cd gitizi-cli
 
 # Install dependencies
@@ -182,7 +182,7 @@ MIT
 ## Support
 
 - Website: https://gitizi.com
-- Issues: https://github.com/gitizi/gitizi-cli/issues
+- Issues: https://github.com/Gitizihq/gitizi-cli/issues
 - Email: support@gitizi.com
 
 ---
