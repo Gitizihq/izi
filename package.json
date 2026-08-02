@@ -1,7 +1,7 @@
 {
   "name": "izi",
-  "version": "4.0.0",
-  "description": "Official CLI tool for managing prompts on gitizi.com",
+  "version": "5.0.0",
+  "description": "The IZI language CLI — compile .izi.md AI artifacts (prompts, workflows, agents, skills) to deployable code (JS, Python, Mastra), decompile them back, and validate against IZI_SPEC v1.0.",
   "main": "dist/index.js",
   "bin": {
     "izi": "./dist/index.js"
@@ -23,16 +23,19 @@
     "test:coverage": "jest --coverage"
   },
   "keywords": [
-    "gitizi",
-    "cli",
+    "izi",
+    "izi-lang",
+    "ai-orchestration",
+    "compiler",
+    "agents",
+    "workflows",
+    "skills",
     "prompts",
-    "ai",
-    "prompt-engineering",
-    "prompt-management",
-    "artificial-intelligence",
     "llm",
-    "chatgpt",
-    "claude"
+    "mastra",
+    "anthropic",
+    "cli",
+    "gitizi"
   ],
   "author": "Gitizi <support@gitizi.com>",
   "license": "MIT",

@@ -1,190 +1,104 @@
-# Gitizi CLI (izi)
+# izi — the IZI language CLI
 
-The official command-line interface for [gitizi.com](https://gitizi.com) - manage your AI prompts like a pro!
+The compiler CLI for **IZI**, the easy AI orchestration language. IZI is Markdown-native: every `.izi.md` file is simultaneously documentation and an executable AI artifact — a **prompt**, a **workflow**, an **agent**, or a **skill** (see `IZI_SPEC.md` v1.0).
 
-## Features
+`izi` compiles those artifacts into deployable code you can push inside any customer environment — and decompiles them back to the original `.izi.md`, losslessly.
 
-- **Authentication** - Secure token-based authentication with gitizi.com
-- **Search Prompts** - Find prompts from the community
-- **Create Prompts** - Create prompts from markdown files with frontmatter
-- **Push Prompts** - Upload and update prompts to gitizi.com
-- **Clone Prompts** - Download existing prompts to edit locally
-- **Colorful Output** - Beautiful terminal experience with your friendly cat mascot
+```bash
+izi compile agent-prospection.izi.md --mastra   # → agent-prospection.mastra.ts
+izi compile weekly-digest.izi.md --py           # → weekly-digest.py
+izi decompile agent-prospection.mastra.ts       # → agent-prospection.izi.md (exact source)
+```
 
 ## Installation
 
 ```bash
 npm install -g izi
-```
-
-Or use directly with npx:
-
-```bash
+# or
 npx izi <command>
 ```
 
-## Quick Start
-
-### 1. Authenticate
+## Compile
 
 ```bash
-izi auth
+izi compile <file.izi.md> [target] [options]
 ```
 
-Or provide token directly:
+| Target | Flag | Output |
+|---|---|---|
+| Plain Node.js | `--js` (default) | Self-contained script on `@anthropic-ai/sdk` implementing the full step tree (`@if`, `@foreach`, `@parallel`, `@try/@catch`, `@ask`) |
+| Plain Python | `--py` | Same semantics on the `anthropic` SDK with `asyncio` |
+| Mastra (TypeScript) | `--mastra` | `Agent` / `createWorkflow` artifacts on `@mastra/core`; `@ask` maps to Mastra suspend/resume |
+
+Options: `-t, --target <id>` (explicit form), `-o, --out <path>`, `--ir <path>` (also write the compiled RunSpec IR as JSON), `-f, --force`.
+
+What the compiler does (per IZI_SPEC v1.0):
+
+- Detects the **artifact kind** from the file's top-level blocks (§3): one `@prompt` → prompt, several/control flow → workflow, `@agent` → agent, `@skill` → skill
+- Builds the **step tree**: `@prompt`/`@step`, `@if/@else`, `@foreach`, `@parallel`, `@try/@catch`, `@run` (sub-runs), `@ask` (human-in-the-loop)
+- Derives the **run-input schema** from typed variables (`$email:string:email:required`) and undeclared `$vars` (§L7)
+- Collects **tool requirements** (`%email`, `%gmail::composio`) — generated as explicit deny-by-default stubs; the file never contains auth (§6)
+- Validates **composition** (`@include` / `@use` / `@run` refs, cycles, depth) and the closed `@config` key set, with `IZI-E-*` / `IZI-W-*` diagnostics
+
+Every generated artifact embeds its original source in the header banner, which is what makes decompilation lossless.
+
+## Decompile
 
 ```bash
-izi auth --token YOUR_API_TOKEN
+izi decompile <generated-file> [-o out.izi.md]
 ```
 
-Get your API token from: https://gitizi.com/settings/tokens
+Recovers the exact `.izi.md` source from anything `izi compile` produced (any language), or from an `--ir` JSON file. Your IZI source travels with the deployed artifact — no separate storage needed.
 
-### 2. Search for Prompts
+## Validate
 
 ```bash
-izi search "code review"
-izi search "typescript" --limit 20
+izi validate <file.izi.md>          # diagnostics + artifact kind
+izi validate <file.izi.md> --json   # compiled RunSpec IR + diagnostics as JSON
 ```
 
-### 3. Clone an Existing Prompt
+## Example
 
-```bash
-izi clone abc123 -o my-prompt.md
-```
-
-### 4. Create a New Prompt
-
-Create a markdown file with frontmatter:
+`examples/agent-prospection.izi.md`:
 
 ```markdown
----
-name: My Awesome Prompt
-description: A prompt that does amazing things
-tags: [coding, typescript, assistant]
----
+@agent('Prospection Agent', 'anthropic/claude-sonnet-4.6')
+You are a B2B prospection assistant for the sales team.
+Research prospects, qualify them against our ICP, and draft
+personalized outreach. Never send anything without approval.
 
-You are an expert TypeScript developer...
+@use('skill:cpaka/qualify-lead')
+You may also use %web_fetch and %email.
+
+@config
+memory: on
+budget: { steps: 40, minutes: 20 }
+permissions: ask
+@endconfig
+@endagent
 ```
-
-Then validate it:
 
 ```bash
-izi create my-prompt.md
+izi compile examples/agent-prospection.izi.md --mastra
+# ✔ Prospection Agent (agent) → examples/agent-prospection.mastra.ts
+#   tools: %web_fetch, %email · refs: skill:cpaka/qualify-lead
 ```
 
-### 5. Push Your Prompt
+## Registry commands (gitizi.com)
 
-```bash
-izi push my-prompt.md
-```
-
-Update an existing prompt:
-
-```bash
-izi push my-prompt.md --id abc123
-```
-
-## Commands
-
-### `izi auth [options]`
-
-Authenticate with gitizi.com
-
-**Options:**
-- `-t, --token <token>` - API token
-
-### `izi search <query> [options]`
-
-Search for prompts on gitizi.com
-
-**Arguments:**
-- `query` - Search query
-
-**Options:**
-- `-l, --limit <number>` - Limit results (default: 10)
-
-### `izi create <file> [options]`
-
-Create a new prompt from markdown file
-
-**Arguments:**
-- `file` - Markdown file path
-
-**Options:**
-- `-n, --name <name>` - Prompt name
-- `-d, --description <desc>` - Prompt description
-- `--tags <tags>` - Comma-separated tags
-
-### `izi push <file> [options]`
-
-Push a prompt to gitizi.com
-
-**Arguments:**
-- `file` - Markdown file path
-
-**Options:**
-- `--id <id>` - Prompt ID (for updates)
-
-### `izi clone <prompt-id> [options]`
-
-Clone an existing prompt
-
-**Arguments:**
-- `prompt-id` - Prompt ID to clone
-
-**Options:**
-- `-o, --output <path>` - Output file path (default: ./prompt.md)
-
-## Prompt Format
-
-Prompts should be markdown files with YAML frontmatter:
-
-```markdown
----
-name: Prompt Name
-description: Brief description of what this prompt does
-tags: [tag1, tag2, tag3]
----
-
-Your actual prompt content goes here...
-```
-
-## Configuration
-
-Configuration is stored in:
-- **Linux/Mac:** `~/.config/izi/config.json`
-- **Windows:** `%APPDATA%\izi\config.json`
+The CLI also syncs artifacts with the [gitizi.com](https://gitizi.com) registry: `izi auth`, `izi search`, `izi create`, `izi push`, `izi clone`, `izi list`, `izi whoami`, `izi logout`. These are optional — the language commands above work fully offline.
 
 ## Development
 
 ```bash
-# Clone the repository
-git clone https://github.com/Gitizihq/izi.git
-cd izi
-
-# Install dependencies
 npm install
-
-# Run in development mode
-npm run dev
-
-# Build
+npm run dev -- compile examples/weekly-digest.izi.md --js
+npm test
 npm run build
-
-# Link locally for testing
-npm link
 ```
+
+The spec-compliant compiler core lives in `src/lib/izi/` (parser → RunSpec IR); code generators live in `src/emitters/` — adding a new language or framework target means implementing one `Emitter` and registering it in `src/emitters/index.ts`.
 
 ## License
 
 MIT
-
-## Support
-
-- Website: https://gitizi.com
-- Issues: https://github.com/Gitizihq/izi/issues
-- Email: support@gitizi.com
-
----
-
-Made with love by the Gitizi team

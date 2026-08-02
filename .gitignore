@@ -49,3 +49,10 @@ coverage/
 *.tmp
 *.temp
 .cache/
+
+# Generated artifacts
+examples/*.js
+examples/*.py
+examples/*.mastra.ts
+examples/*.ir.json
+__pycache__/
