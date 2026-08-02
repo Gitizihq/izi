@@ -9,6 +9,8 @@ interface CompileOptions extends TargetFlags {
   out?: string;
   ir?: string;
   force?: boolean;
+  assist?: boolean;
+  web?: boolean;
 }
 
 export function printDiagnostics(diagnostics: Diagnostic[]): void {
@@ -32,6 +34,17 @@ export async function compileCommand(file: string, options: CompileOptions): Pro
   const source = fs.readFileSync(file, 'utf8');
   const { spec, diagnostics } = await compile(source);
   printDiagnostics(diagnostics);
+  if (options.assist && diagnostics.length) {
+    const { runAssist } = await import('./assist');
+    await runAssist(
+      source,
+      diagnostics,
+      spec
+        ? 'Explain these warnings and whether anything should change.'
+        : 'The compile failed. Explain the errors and propose a corrected file.',
+      { web: options.web },
+    );
+  }
   if (!spec) {
     console.error(chalk.red('\nCompile failed.'));
     process.exit(1);

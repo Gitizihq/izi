@@ -5,6 +5,8 @@ import { printDiagnostics } from './compile';
 
 interface ValidateOptions {
   json?: boolean;
+  assist?: boolean;
+  web?: boolean;
 }
 
 /** Parse + compile an .izi.md file and report IZI_SPEC v1.0 diagnostics. */
@@ -22,6 +24,17 @@ export async function validateCommand(file: string, options: ValidateOptions): P
   }
 
   printDiagnostics(diagnostics);
+  if (options.assist && diagnostics.length) {
+    const { runAssist } = await import('./assist');
+    await runAssist(
+      source,
+      diagnostics,
+      spec
+        ? 'Explain these warnings and whether anything should change.'
+        : 'Validation failed. Explain the errors and propose a corrected file.',
+      { web: options.web },
+    );
+  }
   if (!spec) {
     console.error(chalk.red('\n✖ Invalid IZI artifact.'));
     process.exit(1);

@@ -5,6 +5,7 @@ import chalk from 'chalk';
 import { compileCommand } from './commands/compile';
 import { decompileCommand } from './commands/decompile';
 import { validateCommand } from './commands/validate';
+import { assistCommand } from './commands/assist';
 import { authCommand } from './commands/auth';
 import { searchCommand } from './commands/search';
 import { createCommand } from './commands/create';
@@ -45,6 +46,8 @@ program
   .option('-o, --out <path>', 'Output file (default: <name> + target extension)')
   .option('--ir <path>', 'Also write the compiled RunSpec IR as JSON')
   .option('-f, --force', 'Overwrite the output file if it exists')
+  .option('--assist', 'Ask the configured LLM to explain diagnostics and propose fixes')
+  .option('--web', 'With --assist: allow live web search (anthropic provider only)')
   .action(compileCommand);
 
 program
@@ -60,7 +63,17 @@ program
   .description('Validate an .izi.md file against IZI_SPEC v1.0')
   .argument('<file>', 'IZI source file (.izi.md)')
   .option('--json', 'Print the compiled spec + diagnostics as JSON')
+  .option('--assist', 'Ask the configured LLM to explain diagnostics and propose fixes')
+  .option('--web', 'With --assist: allow live web search (anthropic provider only)')
   .action(validateCommand);
+
+program
+  .command('assist')
+  .description('Ask the configured LLM about an IZI artifact (errors, fixes, target frameworks)')
+  .argument('<file>', 'IZI source file (.izi.md)')
+  .argument('[question...]', 'Free-form question (default: review diagnostics / the artifact)')
+  .option('--web', 'Allow live web search for current framework docs (anthropic provider only)')
+  .action(assistCommand);
 
 // ---------------------------------------------------------------------------
 // Registry commands (gitizi.com)

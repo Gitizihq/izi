@@ -57,6 +57,31 @@ izi validate <file.izi.md>          # diagnostics + artifact kind
 izi validate <file.izi.md> --json   # compiled RunSpec IR + diagnostics as JSON
 ```
 
+## LLM assist
+
+Attach an LLM to the compiler — it explains diagnostics, proposes corrected `.izi.md` files, and answers questions about the compile targets (which evolve faster than any CLI release):
+
+```bash
+izi config set llm-provider anthropic     # anthropic (default) | openai | kimi | custom
+izi config set llm-api-key sk-...         # or use ANTHROPIC_API_KEY / OPENAI_API_KEY / MOONSHOT_API_KEY
+
+izi compile broken.izi.md --assist        # diagnostics + an LLM explanation & proposed fix
+izi validate broken.izi.md --assist
+izi assist agent.izi.md "How would %memory map to Mastra's Memory API?"
+izi assist agent.izi.md --web             # Claude searches current framework docs (anthropic only)
+```
+
+Config keys (`izi config set <key> <value>`, env overrides in parentheses):
+
+| Key | Default | Notes |
+|---|---|---|
+| `llm-provider` | `anthropic` | `anthropic`, `openai`, `kimi` (Moonshot), or `custom` (`IZI_LLM_PROVIDER`) |
+| `llm-model` | per provider | `claude-opus-5` / `gpt-5-mini` / `kimi-latest` (`IZI_LLM_MODEL`) |
+| `llm-api-key` | — | falls back to the provider's env var (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MOONSHOT_API_KEY`, `IZI_LLM_API_KEY`) |
+| `llm-base-url` | per provider | any OpenAI-compatible endpoint for `custom` (`IZI_LLM_BASE_URL`) |
+
+The Anthropic provider uses the official SDK (env/`ant auth login` credentials work with no config at all) and supports `--web` live search; the others speak the OpenAI-compatible `chat/completions` protocol, so any conforming endpoint works via `custom` + `llm-base-url`.
+
 ## Example
 
 `examples/agent-prospection.izi.md`:
